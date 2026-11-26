@@ -312,6 +312,11 @@ export class CorroboracionPageComponent implements OnInit {
     this.enviando.set(true);
     this.error.set('');
 
+    if (this.session.esAdmin()) {
+      this.corroborarYEnviar(d);
+      return;
+    }
+
     this.trabajadorService.obtenerTrabajadorPorUsuario(this.usuario?.idUsuario ?? 0).subscribe({
       next: (trabajador) => {
         if (!trabajador) {
@@ -330,7 +335,7 @@ export class CorroboracionPageComponent implements OnInit {
     });
   }
 
-  private corroborarYEnviar(d: Donacion, idTrabajador: number) {
+  private corroborarYEnviar(d: Donacion, idTrabajador?: number) {
     const detalles = this.filas().map((f) => ({
       idDetalle: f.idDetalle,
       cantidadVerificada: f.recibido!,
