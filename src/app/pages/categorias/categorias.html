@@ -5,7 +5,7 @@
       <h1 class="text-3xl font-bold text-on-surface">Categorías de insumos</h1>
       <p class="text-sm text-on-surface-variant mt-1">Administra los tipos de insumo que se pueden donar</p>
     </div>
-    @if (!esDonante) {
+    @if (esAdmin) {
       <button
         (click)="abrirNueva()"
         class="inline-flex items-center gap-2 bg-brand-orange text-white px-5 py-2.5 rounded-xl font-semibold shadow-sm hover:bg-brand-hover transition-all active:scale-[0.98]">
@@ -61,6 +61,25 @@
           </label>
         </div>
       </div>
+      <div class="mt-5">
+        <div class="flex items-center justify-between gap-3 mb-2">
+          <label class="block text-sm font-semibold text-on-surface">Productos de esta categoría</label>
+          <button type="button" (click)="agregarProducto()" [disabled]="form.productos.length >= 50"
+                  class="text-sm font-semibold text-primary-container hover:underline disabled:opacity-50">Agregar producto</button>
+        </div>
+        <p class="text-xs text-on-surface-variant mb-3">Puedes editar esta lista cuando quieras. “Otro” se ofrece automáticamente al registrar una donación.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          @for (producto of form.productos; track $index) {
+            <div class="flex items-center gap-2">
+              <input type="text" [(ngModel)]="form.productos[$index]" [name]="'producto' + $index"
+                     [attr.aria-label]="'Producto ' + ($index + 1)" maxlength="100" placeholder="Ej. Arroz"
+                     class="min-w-0 flex-1 border border-outline-variant rounded-lg px-3 py-2 text-sm bg-surface-container-lowest text-on-surface focus:outline-none focus:ring-2 focus:ring-brand-orange" />
+              <button type="button" (click)="quitarProducto($index)" [attr.aria-label]="'Quitar producto ' + ($index + 1)"
+                      class="p-2 text-on-surface-variant hover:text-error"><span class="material-symbols-outlined text-lg">close</span></button>
+            </div>
+          }
+        </div>
+      </div>
       <div class="flex gap-3 mt-4">
         <button
           (click)="guardar()"
@@ -109,9 +128,10 @@
             <tr class="bg-surface-container text-on-surface-variant text-left">
               <th class="px-4 py-3 font-semibold">Nombre</th>
               <th class="px-4 py-3 font-semibold">Unidad</th>
+              <th class="px-4 py-3 font-semibold">Productos</th>
               <th class="px-4 py-3 font-semibold">Refrigeración</th>
               <th class="px-4 py-3 font-semibold">Estado</th>
-              @if (!esDonante) {
+              @if (esAdmin) {
                 <th class="px-4 py-3 font-semibold text-right">Acciones</th>
               }
             </tr>
@@ -121,6 +141,7 @@
               <tr class="hover:bg-surface-container-low transition" [class.opacity-60]="!c.activo">
                 <td class="px-4 py-3 font-medium text-on-surface">{{ c.nombreCategoria }}</td>
                 <td class="px-4 py-3 text-on-surface-variant">{{ c.unidadMedCate }}</td>
+                <td class="px-4 py-3 text-on-surface-variant">{{ c.productos?.length ?? 0 }}</td>
                 <td class="px-4 py-3">
                   @if (c.refrigerar) {
                     <span class="material-symbols-outlined text-primary-container" title="Requiere refrigeración">ac_unit</span>
@@ -135,7 +156,7 @@
                     <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant">Deshabilitada</span>
                   }
                 </td>
-                @if (!esDonante) {
+                @if (esAdmin) {
                   <td class="px-4 py-3">
                     <div class="flex justify-end gap-1">
                       <button (click)="abrirEdicion(c)" class="p-2 rounded-lg text-on-surface-variant hover:text-primary-container hover:bg-surface-container transition" title="Editar">

@@ -237,6 +237,10 @@ export class TrabajadoresComponent implements OnInit {
       this.usuarioError.set('Completa todos los campos del usuario.');
       return;
     }
+    if (!/^[0-9]{8}$/.test(f.dniUsuario.trim()) || !/^[0-9]{9}$/.test(f.telefonoUsuario.trim())) {
+      this.usuarioError.set('El DNI debe tener 8 dígitos y el teléfono 9 dígitos.');
+      return;
+    }
     if (!this.usuarioContrasena) {
       this.usuarioError.set('Ingresa una contraseña.');
       return;

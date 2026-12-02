@@ -154,6 +154,7 @@
                   <select
                     [id]="'cat' + $index"
                     [(ngModel)]="fila.idCategoria"
+                    (ngModelChange)="cambiarCategoria(fila)"
                     [name]="'cat' + $index"
                     required
                     class="w-full border border-outline-variant rounded-lg px-3 py-2 text-sm bg-surface-container-lowest text-on-surface focus:outline-none focus:ring-2 focus:ring-brand-orange">
@@ -164,15 +165,23 @@
                   </select>
                 </div>
                 <div class="col-span-12 md:col-span-3">
-                  <label class="block text-xs font-medium text-on-surface-variant mb-1" [attr.for]="'desc' + $index">Descripción</label>
-                  <input
-                    [id]="'desc' + $index"
-                    type="text"
-                    [(ngModel)]="fila.descripcionDetalle"
-                    [name]="'desc' + $index"
-                    maxlength="200"
-                    placeholder="Ej. Arroz Costeño 5kg"
-                    class="w-full border border-outline-variant rounded-lg px-3 py-2 text-sm bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-brand-orange" />
+                  <label class="block text-xs font-medium text-on-surface-variant mb-1" [attr.for]="'producto' + $index">Producto *</label>
+                  <select [id]="'producto' + $index" [(ngModel)]="fila.productoSeleccionado"
+                          (ngModelChange)="cambiarProducto(fila)" [name]="'producto' + $index" required
+                          [disabled]="!fila.idCategoria"
+                          class="w-full border border-outline-variant rounded-lg px-3 py-2 text-sm bg-surface-container-lowest text-on-surface focus:outline-none focus:ring-2 focus:ring-brand-orange">
+                    <option value="" disabled>Seleccione</option>
+                    @for (producto of productosDe(fila); track producto) {
+                      <option [value]="producto">{{ producto }}</option>
+                    }
+                    <option value="__otro__">Otro</option>
+                  </select>
+                  @if (fila.productoSeleccionado === '__otro__') {
+                    <input [id]="'desc' + $index" type="text" [(ngModel)]="fila.descripcionDetalle"
+                           [name]="'desc' + $index" maxlength="200" required
+                           placeholder="Especifica el producto" aria-label="Especifica el producto"
+                           class="w-full mt-2 border border-outline-variant rounded-lg px-3 py-2 text-sm bg-surface-container-lowest text-on-surface focus:outline-none focus:ring-2 focus:ring-brand-orange" />
+                  }
                 </div>
                 <div class="col-span-6 md:col-span-3">
                   <label class="block text-xs font-medium text-on-surface-variant mb-1" [attr.for]="'cant' + $index">Cantidad declarada *</label>
@@ -225,7 +234,7 @@
         </fieldset>
 
         @if (detalles().length > 0 && !detallesValidos()) {
-          <p class="text-xs text-error">Algún detalle está incompleto: la categoría y la cantidad declarada (mayor a 0) son obligatorias.</p>
+          <p class="text-xs text-error">Algún detalle está incompleto: categoría, producto y cantidad mayor a 0 son obligatorios.</p>
         }
 
         <button
@@ -267,12 +276,12 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-on-surface-variant mb-1" for="donanteDni">DNI / documento *</label>
-            <input id="donanteDni" type="text" required [(ngModel)]="donanteForm.dniUsuario" name="donanteDni"
+            <input id="donanteDni" type="text" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required [(ngModel)]="donanteForm.dniUsuario" name="donanteDni"
                    class="w-full border border-outline-variant rounded-lg px-3 py-2 text-sm bg-surface-container-lowest text-on-surface focus:outline-none focus:ring-2 focus:ring-brand-orange" />
           </div>
           <div>
             <label class="block text-xs font-medium text-on-surface-variant mb-1" for="donanteTelefono">Teléfono *</label>
-            <input id="donanteTelefono" type="tel" required [(ngModel)]="donanteForm.telefonoUsuario" name="donanteTelefono"
+            <input id="donanteTelefono" type="tel" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" required [(ngModel)]="donanteForm.telefonoUsuario" name="donanteTelefono"
                    class="w-full border border-outline-variant rounded-lg px-3 py-2 text-sm bg-surface-container-lowest text-on-surface focus:outline-none focus:ring-2 focus:ring-brand-orange" />
           </div>
         </div>

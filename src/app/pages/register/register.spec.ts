@@ -32,6 +32,7 @@ describe('Registro con DNI', () => {
     }).compileComponents();
 
     const componente = TestBed.createComponent(RegisterComponent).componentInstance;
+    componente.form.dniUsuario = '12345678';
     componente.contrasena = 'clave-segura';
     componente.contrasenaConfirm = 'clave-segura';
     componente.dniFrontal.set(new File(['frente'], 'frente.jpg', { type: 'image/jpeg' }));

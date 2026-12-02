@@ -15,7 +15,7 @@ export class CategoriasComponent implements OnInit {
   private categoriaService = inject(CategoriaService);
   private session = inject(SessionService);
 
-  esDonante = this.session.getUser()?.nombreRol === 'Donante';
+  esAdmin = this.session.esAdmin();
 
   categorias = signal<Categoria[]>([]);
   loading = signal(true);
@@ -31,6 +31,7 @@ export class CategoriasComponent implements OnInit {
     nombreCategoria: '',
     unidadMedCate: '',
     refrigerar: false,
+    productos: [],
   };
 
   ngOnInit() {
@@ -50,7 +51,7 @@ export class CategoriasComponent implements OnInit {
 
   abrirNueva() {
     this.editandoId.set(null);
-    this.form = { nombreCategoria: '', unidadMedCate: '', refrigerar: false };
+    this.form = { nombreCategoria: '', unidadMedCate: '', refrigerar: false, productos: [''] };
     this.error.set('');
     this.showForm.set(true);
   }
@@ -61,6 +62,7 @@ export class CategoriasComponent implements OnInit {
       nombreCategoria: c.nombreCategoria,
       unidadMedCate: c.unidadMedCate,
       refrigerar: c.refrigerar,
+      productos: [...(c.productos ?? [])],
     };
     this.error.set('');
     this.showForm.set(true);
@@ -72,9 +74,31 @@ export class CategoriasComponent implements OnInit {
     this.error.set('');
   }
 
+  agregarProducto() {
+    if (this.form.productos.length < 50) this.form.productos.push('');
+  }
+
+  quitarProducto(index: number) {
+    this.form.productos.splice(index, 1);
+  }
+
   guardar() {
     if (!this.form.nombreCategoria.trim() || !this.form.unidadMedCate.trim()) {
       this.error.set('El nombre y la unidad de medida son obligatorios.');
+      return;
+    }
+    const productos = this.form.productos.map((nombre) => nombre.trim());
+    if (productos.length === 0) {
+      this.error.set('Agrega al menos un producto a la categoría.');
+      return;
+    }
+    if (productos.some((nombre) => !nombre || nombre.length > 100)) {
+      this.error.set('Completa los productos o quita las filas vacías. Cada nombre admite hasta 100 caracteres.');
+      return;
+    }
+    if (productos.some((nombre) => nombre.toLocaleLowerCase() === 'otro') ||
+        new Set(productos.map((nombre) => nombre.toLocaleLowerCase())).size !== productos.length) {
+      this.error.set('No repitas productos. “Otro” ya aparece automáticamente en el formulario de donación.');
       return;
     }
 
@@ -84,6 +108,7 @@ export class CategoriasComponent implements OnInit {
     const request = {
       ...this.form,
       refrigerar: this.form.refrigerar ?? false,
+      productos,
     };
 
     const action = this.editandoId()

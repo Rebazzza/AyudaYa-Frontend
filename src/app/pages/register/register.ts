@@ -142,6 +142,14 @@ export class RegisterComponent {
 
   onSubmit() {
     if (this.cuentaCreada()) return;
+    if (!/^[0-9]{8}$/.test(this.form.dniUsuario.trim())) {
+      this.error.set('El DNI debe tener exactamente 8 dígitos.');
+      return;
+    }
+    if (this.form.telefonoUsuario.trim() && !/^[0-9]{9}$/.test(this.form.telefonoUsuario.trim())) {
+      this.error.set('El teléfono debe tener exactamente 9 dígitos.');
+      return;
+    }
     if (!this.passwordsMatch) {
       this.error.set('Las contraseñas no coinciden');
       return;

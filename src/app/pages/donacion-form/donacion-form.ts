@@ -18,6 +18,7 @@ import { environment } from '../../../environments/environment';
 
 interface DetalleForm {
   idCategoria: number;
+  productoSeleccionado: string;
   descripcionDetalle: string;
   cantidadDeclarada: number;
   fechaVencimiento: string;
@@ -172,6 +173,10 @@ export class DonacionFormComponent implements OnInit {
       this.donanteError.set('Completa todos los campos del donante.');
       return;
     }
+    if (!/^[0-9]{8}$/.test(f.dniUsuario.trim()) || !/^[0-9]{9}$/.test(f.telefonoUsuario.trim())) {
+      this.donanteError.set('El DNI debe tener 8 dígitos y el teléfono 9 dígitos.');
+      return;
+    }
     if (!this.donantePasswordsMatch) {
       this.donanteError.set('Las contraseñas no coinciden.');
       return;
@@ -200,6 +205,7 @@ export class DonacionFormComponent implements OnInit {
   nuevaFila(): DetalleForm {
     return {
       idCategoria: 0,
+      productoSeleccionado: '',
       descripcionDetalle: '',
       cantidadDeclarada: 0,
       fechaVencimiento: '',
@@ -217,6 +223,19 @@ export class DonacionFormComponent implements OnInit {
   unidadDe(fila: DetalleForm): string {
     const cat = this.categorias().find((c) => c.idCategoria === fila.idCategoria);
     return cat ? cat.unidadMedCate : '';
+  }
+
+  productosDe(fila: DetalleForm): string[] {
+    return this.categorias().find((c) => c.idCategoria === fila.idCategoria)?.productos ?? [];
+  }
+
+  cambiarCategoria(fila: DetalleForm) {
+    fila.productoSeleccionado = '';
+    fila.descripcionDetalle = '';
+  }
+
+  cambiarProducto(fila: DetalleForm) {
+    fila.descripcionDetalle = fila.productoSeleccionado === '__otro__' ? '' : fila.productoSeleccionado;
   }
 
   formatearFecha(fecha: string): string | null {
@@ -239,7 +258,8 @@ export class DonacionFormComponent implements OnInit {
     const rows = this.detalles();
     const ok =
       rows.length > 0 &&
-      rows.every((f) => f.idCategoria > 0 && f.cantidadDeclarada > 0) &&
+      rows.every((f) => f.idCategoria > 0 && f.cantidadDeclarada > 0 &&
+        !!f.productoSeleccionado && !!f.descripcionDetalle.trim()) &&
       this.form.idLocalRecepcion > 0 &&
       this.form.idUsuario > 0;
 
@@ -256,7 +276,7 @@ export class DonacionFormComponent implements OnInit {
     }
 
     if (!this.validar()) {
-      this.error.set('Completa los campos obligatorios: local, donante, y al menos un detalle con categoría y cantidad mayor a 0.');
+      this.error.set('Completa local, donante y al menos un detalle con categoría, producto y cantidad mayor a 0.');
       return;
     }
 
