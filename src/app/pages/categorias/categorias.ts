@@ -20,7 +20,6 @@ export class CategoriasComponent implements OnInit {
   categorias = signal<Categoria[]>([]);
   loading = signal(true);
   saving = signal(false);
-  backendAdmiteProductos = signal(true);
   error = signal('');
   showForm = signal(false);
   editandoId = signal<number | null>(null);
@@ -44,7 +43,6 @@ export class CategoriasComponent implements OnInit {
     this.categoriaService.listar().subscribe({
       next: (data) => {
         this.categorias.set(data);
-        this.backendAdmiteProductos.set(data.every((categoria) => Array.isArray(categoria.productos)));
         this.loading.set(false);
       },
       error: () => this.loading.set(false),
@@ -89,10 +87,6 @@ export class CategoriasComponent implements OnInit {
   }
 
   guardar() {
-    if (!this.backendAdmiteProductos()) {
-      this.error.set('El backend todavía no admite listas de productos. Actualízalo antes de guardar categorías.');
-      return;
-    }
     if (!this.form.nombreCategoria.trim() || !this.form.unidadMedCate.trim()) {
       this.error.set('El nombre y la unidad de medida son obligatorios.');
       return;
