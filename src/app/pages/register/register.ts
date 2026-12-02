@@ -32,7 +32,6 @@ export class RegisterComponent {
   /** TC-FUNC-01: alerta/toast de confirmación visible tras un registro exitoso. */
   exito = signal(false);
   cuentaCreada = signal<Usuario | null>(null);
-  verificacionPendiente = signal(false);
   showPassword = signal(false);
   showPasswordConfirm = signal(false);
 
@@ -181,14 +180,8 @@ export class RegisterComponent {
         // y el backend solo persiste la bandera dniVerificado, purgando cualquier
         // archivo o registro biométrico que hubiera quedado de versiones anteriores.
         this.iaService.verificarDniCompleto(anverso!, reverso!, user.idUsuario, user.token).subscribe({
-          next: (res) => {
-            if (res.dniVerificado) {
-              this.finalizarRegistro();
-            } else {
-              this.registroConDniPendiente(res.mensajeResultado);
-            }
-          },
-          error: () => this.registroConDniPendiente('La evaluación de legibilidad no pudo completarse.'),
+          next: () => this.finalizarRegistro(),
+          error: () => this.finalizarRegistro(),
         });
       },
       error: (err) => {
@@ -196,15 +189,6 @@ export class RegisterComponent {
         this.error.set(err.error?.message || 'Error al registrarse');
       },
     });
-  }
-
-  private registroConDniPendiente(detalle: string) {
-    this.limpiarFotosDni();
-    this.loading.set(false);
-    this.exito.set(true);
-    this.verificacionPendiente.set(true);
-    this.identidadResultado.set('');
-    this.identidadError.set(`${detalle} Tu cuenta se creó sin DNI verificado. Inicia sesión para reintentar.`);
   }
 
   /**

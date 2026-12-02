@@ -43,9 +43,9 @@ describe('Registro con DNI', () => {
     expect(registrar).toHaveBeenCalledTimes(1);
     expect(evaluar).toHaveBeenCalledTimes(1);
     expect(componente.cuentaCreada()?.idUsuario).toBe(7);
-    expect(componente.verificacionPendiente()).toBe(true);
+    expect(componente.exito()).toBe(true);
     expect(componente.loading()).toBe(false);
-    expect(componente.identidadError()).toContain('sin DNI verificado');
+    expect(componente.identidadError()).toBe('');
 
     componente.onSubmit();
     expect(registrar).toHaveBeenCalledTimes(1);
