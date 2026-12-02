@@ -11,7 +11,7 @@ import { SessionService } from '../../services/session.service';
 import { DonanteResumen, UsuarioService } from '../../services/usuario.service';
 import { AuthService } from '../../services/auth.service';
 import { Campana } from '../../models/campana.model';
-import { Categoria } from '../../models/categoria.model';
+import { Categoria, productosDeCategoria } from '../../models/categoria.model';
 import { Local, CapacidadLocal } from '../../models/local.model';
 import { DetalleDonacionRegistroRequest } from '../../models/donacion.model';
 import { environment } from '../../../environments/environment';
@@ -226,7 +226,8 @@ export class DonacionFormComponent implements OnInit {
   }
 
   productosDe(fila: DetalleForm): string[] {
-    return this.categorias().find((c) => c.idCategoria === fila.idCategoria)?.productos ?? [];
+    const categoria = this.categorias().find((c) => c.idCategoria === fila.idCategoria);
+    return categoria ? productosDeCategoria(categoria) : [];
   }
 
   cambiarCategoria(fila: DetalleForm) {

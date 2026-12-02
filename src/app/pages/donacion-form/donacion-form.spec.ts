@@ -39,6 +39,10 @@ describe('Selección de productos en donaciones', () => {
     componente.cambiarCategoria(fila);
 
     expect(componente.productosDe(fila)).toEqual(['Arroz', 'Atún en conserva']);
+    componente.categorias.update((categorias) => [{ ...categorias[0], productos: [] }]);
+    expect(componente.productosDe(fila)).toContain('Arroz');
+    componente.categorias.update((categorias) => [{ ...categorias[0], productos: undefined as unknown as string[] }]);
+    expect(componente.productosDe(fila)).toContain('Atún en conserva');
     expect(componente.validar()).toBe(false);
 
     fila.productoSeleccionado = 'Arroz';

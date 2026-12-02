@@ -2,7 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CategoriaService } from '../../services/categoria.service';
 import { SessionService } from '../../services/session.service';
-import { Categoria, CategoriaRequest } from '../../models/categoria.model';
+import { Categoria, CategoriaRequest, productosDeCategoria } from '../../models/categoria.model';
 import { PaginationComponent, paginar } from '../../components/pagination/pagination';
 
 @Component({
@@ -20,6 +20,7 @@ export class CategoriasComponent implements OnInit {
   categorias = signal<Categoria[]>([]);
   loading = signal(true);
   saving = signal(false);
+  backendAdmiteProductos = signal(true);
   error = signal('');
   showForm = signal(false);
   editandoId = signal<number | null>(null);
@@ -43,6 +44,7 @@ export class CategoriasComponent implements OnInit {
     this.categoriaService.listar().subscribe({
       next: (data) => {
         this.categorias.set(data);
+        this.backendAdmiteProductos.set(data.every((categoria) => Array.isArray(categoria.productos)));
         this.loading.set(false);
       },
       error: () => this.loading.set(false),
@@ -62,7 +64,7 @@ export class CategoriasComponent implements OnInit {
       nombreCategoria: c.nombreCategoria,
       unidadMedCate: c.unidadMedCate,
       refrigerar: c.refrigerar,
-      productos: [...(c.productos ?? [])],
+      productos: [...productosDeCategoria(c)],
     };
     this.error.set('');
     this.showForm.set(true);
@@ -82,7 +84,15 @@ export class CategoriasComponent implements OnInit {
     this.form.productos.splice(index, 1);
   }
 
+  cantidadProductos(categoria: Categoria): number {
+    return productosDeCategoria(categoria).length;
+  }
+
   guardar() {
+    if (!this.backendAdmiteProductos()) {
+      this.error.set('El backend todavía no admite listas de productos. Actualízalo antes de guardar categorías.');
+      return;
+    }
     if (!this.form.nombreCategoria.trim() || !this.form.unidadMedCate.trim()) {
       this.error.set('El nombre y la unidad de medida son obligatorios.');
       return;
@@ -124,7 +134,7 @@ export class CategoriasComponent implements OnInit {
       },
       error: (err) => {
         this.saving.set(false);
-        this.error.set(err.error?.message || 'Error al guardar la categoría');
+        this.error.set(err.error?.message || err.message || 'Error al guardar la categoría');
       },
     });
   }

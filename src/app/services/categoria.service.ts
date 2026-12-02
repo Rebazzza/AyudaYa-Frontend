@@ -25,11 +25,22 @@ export class CategoriaService {
   }
 
   crear(data: CategoriaRequest): Observable<Categoria> {
-    return this.http.post<ApiResponseDTO<Categoria>>(this.base, data).pipe(map((res) => res.data));
+    return this.http.post<ApiResponseDTO<Categoria>>(this.base, data)
+      .pipe(map((res) => this.validarProductosGuardados(res.data, data.productos)));
   }
 
   actualizar(id: number, data: CategoriaRequest): Observable<Categoria> {
-    return this.http.put<ApiResponseDTO<Categoria>>(`${this.base}/${id}`, data).pipe(map((res) => res.data));
+    return this.http.put<ApiResponseDTO<Categoria>>(`${this.base}/${id}`, data)
+      .pipe(map((res) => this.validarProductosGuardados(res.data, data.productos)));
+  }
+
+  private validarProductosGuardados(categoria: Categoria, esperados: string[]): Categoria {
+    if (!Array.isArray(categoria.productos) ||
+        categoria.productos.length !== esperados.length ||
+        categoria.productos.some((producto, index) => producto !== esperados[index])) {
+      throw new Error('El backend no guardó la lista de productos. Actualízalo antes de continuar.');
+    }
+    return categoria;
   }
 
   deshabilitar(id: number): Observable<Categoria> {

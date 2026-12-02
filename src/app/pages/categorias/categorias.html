@@ -141,7 +141,7 @@
               <tr class="hover:bg-surface-container-low transition" [class.opacity-60]="!c.activo">
                 <td class="px-4 py-3 font-medium text-on-surface">{{ c.nombreCategoria }}</td>
                 <td class="px-4 py-3 text-on-surface-variant">{{ c.unidadMedCate }}</td>
-                <td class="px-4 py-3 text-on-surface-variant">{{ c.productos?.length ?? 0 }}</td>
+                <td class="px-4 py-3 text-on-surface-variant">{{ cantidadProductos(c) }}</td>
                 <td class="px-4 py-3">
                   @if (c.refrigerar) {
                     <span class="material-symbols-outlined text-primary-container" title="Requiere refrigeración">ac_unit</span>
